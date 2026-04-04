@@ -63,8 +63,8 @@ public class VaultInfoCommand extends CommandBase {
                                        "" : String.join(", ", VaultUnlockedServicesManager.get().chatProviderNames());
 
     ctx.sendMessage(Message.raw(String.format("[%s] Vault v%s Information", name, VaultUnlocked.instance().getManifest().getVersion().toString())));
-    ctx.sendMessage(Message.raw(String.format("[%s] Economy: %s%s", name, (economy == null)? "None" : economy.getName(), registeredEconomies)));
-    ctx.sendMessage(Message.raw(String.format("[%s] Permission: %s%s", name, (permission == null)? "None" : permission.getName(), registeredPermissions)));
-    ctx.sendMessage(Message.raw(String.format("[%s] Chat: %s%s", name, (chat == null)? "None" : chat.getName(), registeredChats)));
+    ctx.sendMessage(Message.raw(String.format("[%s] Economy: %s%s", name, (economy == null)? "None" : economy.getName(), (registeredEconomies.isEmpty())? "" : " [" + registeredEconomies + "]")));
+    ctx.sendMessage(Message.raw(String.format("[%s] Permission: %s%s", name, (permission == null)? "None" : permission.getName(), (registeredPermissions.isEmpty())? "" : " [" + registeredPermissions + "]")));
+    ctx.sendMessage(Message.raw(String.format("[%s] Chat: %s%s", name, (chat == null)? "None" : chat.getName(), registeredChats.isEmpty()? "" : " [" + registeredChats + "]")));
   }
 }

@@ -6,7 +6,7 @@ plugins {
 
 group = "net.cfh.vault"
 val vuApiVersion: String = "${findProperty("plugin_version")}"
-val vuRelVersion: String = ".0"
+val vuRelVersion: String = ".1"
 version = vuApiVersion.plus(vuRelVersion)
 description = "VaultUnlocked is a Chat, Permissions & Economy API to allow plugins to more easily" +
         " hook into these systems without needing to hook each individual system themselves."
@@ -22,15 +22,15 @@ repositories {
     maven("https://repo.codemc.io/repository/creatorfromhell/") {
         name = "VaultUnlocked"
     }
-    maven("https://nexus.lucko.me/repository/maven-hytale/") {
-        name = "lucko"
+    maven("https://maven.hytale.com/release") {
+        name = "hytale"
     }
 }
 
 dependencies {
     compileOnly(libs.jetbrains.annotations)
     compileOnly(libs.jspecify)
-    compileOnly("com.hypixel.hytale:HytaleServer:2026.01.17-4b0f30090-20260119.081336-1")
+    compileOnly("com.hypixel.hytale:Server:2026.03.26-89796e57b")
     shadow(libs.vault.unlocked.api)
 }
 

@@ -1,12 +1,12 @@
 plugins {
     `maven-publish`
-    id("hytale-mod") version "0.+"
+    id("java-library")
     id("com.gradleup.shadow") version "9.0.0-rc3"
 }
 
 group = "net.cfh.vault"
 val vuApiVersion: String = "${findProperty("plugin_version")}"
-val vuRelVersion: String = ".1"
+val vuRelVersion: String = ".0"
 version = vuApiVersion.plus(vuRelVersion)
 description = "VaultUnlocked is a Chat, Permissions & Economy API to allow plugins to more easily" +
         " hook into these systems without needing to hook each individual system themselves."
@@ -16,22 +16,23 @@ val javaVersion = 25
 
 repositories {
     mavenCentral()
-    maven("https://maven.hytale-modding.info/releases") {
-        name = "HytaleModdingReleases"
-    }
     maven("https://repo.codemc.io/repository/creatorfromhell/") {
         name = "VaultUnlocked"
     }
     maven("https://maven.hytale.com/release") {
         name = "hytale"
     }
+    maven("https://repo.faststats.dev/releases") {
+        name = "faststats"
+    }
 }
 
 dependencies {
     compileOnly(libs.jetbrains.annotations)
     compileOnly(libs.jspecify)
-    compileOnly("com.hypixel.hytale:Server:2026.03.26-89796e57b")
+    compileOnly("com.hypixel.hytale:Server:+")
     shadow(libs.vault.unlocked.api)
+    shadow(libs.faststats)
 }
 
 java {
@@ -62,10 +63,6 @@ tasks.named<ProcessResources>("processResources") {
     }
 
     inputs.properties(replaceProperties)
-}
-
-hytale {
-
 }
 
 tasks.withType<Jar> {
@@ -139,14 +136,6 @@ publishing {
     }
 }
 
-// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
-idea {
-    module {
-        isDownloadSources = true
-        isDownloadJavadoc = true
-    }
-}
-
 tasks {
     compileJava {
         sourceCompatibility = "25"
@@ -159,6 +148,7 @@ tasks {
     }
 
     shadowJar {
+        relocate("dev.faststats", "net.cfh.vault.libs.faststats")
         archiveFileName = "VaultUnlocked-Hytale-${version}.jar"
         archiveClassifier = ""
 

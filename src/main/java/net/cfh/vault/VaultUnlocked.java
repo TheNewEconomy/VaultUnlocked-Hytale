@@ -20,6 +20,9 @@ package net.cfh.vault;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import dev.faststats.Metrics;
+import dev.faststats.data.Metric;
+import dev.faststats.hytale.HytaleContext;
 import net.cfh.vault.command.VaultConvertCommand;
 import net.cfh.vault.command.VaultInfoCommand;
 import net.milkbowl.vault2.chat.ChatUnlocked;
@@ -42,12 +45,47 @@ public class VaultUnlocked extends JavaPlugin {
   private static VaultUnlocked instance;
   private VaultUnlockedServicesManager services;
 
+  private HytaleContext.Factory fastStats = new HytaleContext.Factory(this, "52b0541b7a48894156360f1d7a83e461");
+
 
   public VaultUnlocked(@Nonnull final JavaPluginInit init) {
     super(init);
     LOGGER.atInfo().log("Hello from " + this.getName() + " version " + this.getManifest().getVersion().toString());
     instance = this;
 
+    fastStats.metrics(factory -> factory
+            .addMetric(Metric.string("permission_provider", ()->{
+
+              final PermissionUnlocked permission = VaultUnlocked.permissionObj();
+              if (permission != null) return permission.getName();
+              return "None";
+            }))
+
+            //Economy old and new
+            .addMetric(Metric.string("economy_provider", ()->{
+
+              final Economy economy = VaultUnlocked.economyObj();
+              if (economy != null) return economy.getName();
+              return "None";
+            }))
+
+            .addMetric(Metric.bool("async_economy", ()->{
+
+              final Economy economy = VaultUnlocked.economyObj();
+              if (economy == null) return false;
+              return economy.supportsAsync();
+            }))
+
+            //Chat old and new
+            .addMetric(Metric.string("chat_provider", ()->{
+
+              final ChatUnlocked chat = VaultUnlocked.chatObj();
+              if (chat != null) return chat.getName();
+              return "None";
+            }))
+
+            .addMetric(Metric.string("game_name", ()-> "hytale")).create()
+    ).create();
   }
 
   @Override

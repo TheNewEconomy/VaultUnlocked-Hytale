@@ -28,6 +28,7 @@ import net.cfh.vault.command.VaultInfoCommand;
 import net.milkbowl.vault2.chat.ChatUnlocked;
 import net.milkbowl.vault2.economy.Economy;
 import net.milkbowl.vault2.permission.PermissionUnlocked;
+import net.milkbowl.vault2.protection.ProtectionUnlocked;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
@@ -81,6 +82,14 @@ public class VaultUnlocked extends JavaPlugin {
 
               final ChatUnlocked chat = VaultUnlocked.chatObj();
               if (chat != null) return chat.getName();
+              return "None";
+            }))
+
+            //Chat old and new
+            .addMetric(Metric.string("protection_provider", ()->{
+
+              final ProtectionUnlocked protection = VaultUnlocked.protectionObj();
+              if (protection != null) return protection.getName();
               return "None";
             }))
 
@@ -169,6 +178,27 @@ public class VaultUnlocked extends JavaPlugin {
   @Nullable
   public static ChatUnlocked chatObj() {
     return VaultUnlockedServicesManager.get().chatObj();
+  }
+
+  /**
+   * Retrieves the protection service if available.
+   * This method provides access to an optional ProtectionUnlocked instance managed by the VaultUnlockedServicesManager.
+   *
+   * @return an Optional containing the ProtectionUnlocked instance if available, or an empty Optional if the protection service is not configured
+   */
+  public static Optional<ProtectionUnlocked> protection() {
+    return VaultUnlockedServicesManager.get().protection();
+  }
+
+  /**
+   * Retrieves the currently configured protection object instance.
+   * This method provides direct access to the ProtectionUnlocked object, if available.
+   *
+   * @return the ProtectionUnlocked instance, or null if no protection object is configured
+   */
+  @Nullable
+  public static ProtectionUnlocked protectionObj() {
+    return VaultUnlockedServicesManager.get().protectionObj();
   }
 
   public static VaultUnlocked instance() {

@@ -29,6 +29,7 @@ import net.milkbowl.vault.chat.Chat;
 import net.milkbowl.vault2.chat.ChatUnlocked;
 import net.milkbowl.vault2.economy.Economy;
 import net.milkbowl.vault2.permission.PermissionUnlocked;
+import net.milkbowl.vault2.protection.ProtectionUnlocked;
 
 import javax.annotation.Nonnull;
 
@@ -54,6 +55,7 @@ public class VaultInfoCommand extends CommandBase {
     final Economy economy = VaultUnlocked.economyObj();
     final PermissionUnlocked permission = VaultUnlocked.permissionObj();
     final ChatUnlocked chat = VaultUnlocked.chatObj();
+    final ProtectionUnlocked protection = VaultUnlocked.protectionObj();
 
     final String registeredEconomies = (VaultUnlockedServicesManager.get().economyProviderNames().isEmpty())?
                                        "" : String.join(", ", VaultUnlockedServicesManager.get().economyProviderNames());
@@ -61,10 +63,13 @@ public class VaultInfoCommand extends CommandBase {
                                        "" : String.join(", ", VaultUnlockedServicesManager.get().permissionProviderNames());
     final String registeredChats = (VaultUnlockedServicesManager.get().chatProviderNames().isEmpty())?
                                        "" : String.join(", ", VaultUnlockedServicesManager.get().chatProviderNames());
+    final String registeredProtections = (VaultUnlockedServicesManager.get().protectionProviderNames().isEmpty())?
+                                       "" : String.join(", ", VaultUnlockedServicesManager.get().protectionProviderNames());
 
     ctx.sendMessage(Message.raw(String.format("[%s] Vault v%s Information", name, VaultUnlocked.instance().getManifest().getVersion().toString())));
     ctx.sendMessage(Message.raw(String.format("[%s] Economy: %s%s", name, (economy == null)? "None" : economy.getName(), (registeredEconomies.isEmpty())? "" : " [" + registeredEconomies + "]")));
     ctx.sendMessage(Message.raw(String.format("[%s] Permission: %s%s", name, (permission == null)? "None" : permission.getName(), (registeredPermissions.isEmpty())? "" : " [" + registeredPermissions + "]")));
     ctx.sendMessage(Message.raw(String.format("[%s] Chat: %s%s", name, (chat == null)? "None" : chat.getName(), registeredChats.isEmpty()? "" : " [" + registeredChats + "]")));
+    ctx.sendMessage(Message.raw(String.format("[%s] Protection: %s%s", name, (protection == null)? "None" : protection.getName(), registeredProtections.isEmpty()? "" : " [" + registeredProtections + "]")));
   }
 }

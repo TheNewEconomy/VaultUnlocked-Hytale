@@ -20,6 +20,7 @@ package net.cfh.vault;
 import net.milkbowl.vault2.chat.ChatUnlocked;
 import net.milkbowl.vault2.economy.Economy;
 import net.milkbowl.vault2.permission.PermissionUnlocked;
+import net.milkbowl.vault2.protection.ProtectionUnlocked;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,9 +42,11 @@ public class VaultUnlockedServicesManager {
   private final LinkedList<String> economyProviderNames = new LinkedList<>();
   private final LinkedList<String> permissionProviderNames = new LinkedList<>();
   private final LinkedList<String> chatProviderNames = new LinkedList<>();
+  private final LinkedList<String> protectionProviderNames = new LinkedList<>();
   private final Map<String, Economy> economyProviders = new ConcurrentHashMap<>();
   private final Map<String, PermissionUnlocked> permissionProviders = new ConcurrentHashMap<>();
   private final Map<String, ChatUnlocked> chatProviders = new ConcurrentHashMap<>();
+  private final Map<String, ProtectionUnlocked> protectionProviders = new ConcurrentHashMap<>();
 
   private VaultUnlockedServicesManager() {
   }
@@ -342,5 +345,104 @@ public class VaultUnlockedServicesManager {
   @Nullable
   public ChatUnlocked chatObj(final @NotNull String identifier) {
     return chatProviders.get(identifier);
+  }
+
+  /**
+   * Retrieves the list of names of available protection providers managed by this service.
+   *
+   * @return a {@link LinkedList} of strings containing the names of registered protection providers.
+   */
+  public LinkedList<String> protectionProviderNames() {
+    return protectionProviderNames;
+  }
+
+  /**
+   * Registers a new {@link ProtectionUnlocked} provider to be managed by this service.
+   * The provider is stored in a map using its name as the unique identifier.
+   *
+   * @param provider the {@link ProtectionUnlocked} instance to be registered.
+   *                 Must not be {@code null}.
+   */
+  public void protection(final @NotNull ProtectionUnlocked provider) {
+    protectionProviderNames.add(provider.getName());
+    protectionProviders.put(provider.getName(), provider);
+  }
+
+  /**
+   * Unregisters the specified protection provider by removing its associated
+   * entries from the internal collections.
+   *
+   * @param provider the protection provider to be unregistered,
+   *                 must not be {@code null}.
+   */
+  public void unregister(final @NotNull ProtectionUnlocked provider) {
+    protectionProviderNames.remove(provider.getName());
+    protectionProviders.remove(provider.getName());
+  }
+
+  /**
+   * Retrieves the primary {@link ProtectionUnlocked} instance currently managed by this service.
+   * The method sequentially evaluates the available protection providers in the order
+   * of their registration and returns the first enabled provider if available.
+   *
+   * @return an {@link Optional} containing the managed {@link ProtectionUnlocked} instance,
+   *         or an empty {@link Optional} if no enabled protection implementation is present.
+   */
+  public Optional<ProtectionUnlocked> protection() {
+    synchronized (protectionProviderNames) {
+
+      for(final String protectionProviderName : protectionProviderNames) {
+
+        if(protectionProviders.containsKey(protectionProviderName)) {
+
+          final ProtectionUnlocked protection = protectionProviders.get(protectionProviderName);
+          if(protection.isEnabled()) {
+            return Optional.of(protection);
+          }
+        }
+      }
+    }
+    return Optional.empty();
+  }
+
+  /**
+   * Retrieves the primary {@link ProtectionUnlocked} instance currently managed by this service.
+   * The method evaluates the available protection providers in the order of their registration
+   * and returns the first enabled provider if available.
+   *
+   * @return the managed {@link ProtectionUnlocked} instance, or {@code null} if no enabled
+   *         protection implementation is available.
+   */
+  @Nullable
+  public ProtectionUnlocked protectionObj() {
+
+    return protection().orElse(null);
+  }
+
+  /**
+   * Retrieves an {@link Optional} containing the {@link ProtectionUnlocked} instance associated
+   * with the specified identifier.
+   *
+   * @param identifier the unique identifier used to retrieve the corresponding
+   *                   {@link ProtectionUnlocked} implementation. Must not be {@code null}.
+   * @return an {@link Optional} containing the {@link ProtectionUnlocked} instance if available,
+   *         or an empty {@link Optional} if no protection implementation is associated with
+   *         the given identifier.
+   */
+  public Optional<ProtectionUnlocked> protection(final @NotNull String identifier) {
+    return Optional.ofNullable(protectionProviders.get(identifier));
+  }
+
+  /**
+   * Retrieves the {@link ProtectionUnlocked} instance associated with the specified identifier.
+   *
+   * @param identifier the unique identifier used to retrieve the corresponding
+   *                   {@link ProtectionUnlocked} implementation. Must not be {@code null}.
+   * @return the {@link ProtectionUnlocked} instance corresponding to the identifier,
+   *         or {@code null} if no implementation is associated with the given identifier.
+   */
+  @Nullable
+  public ProtectionUnlocked protectionObj(final @NotNull String identifier) {
+    return protectionProviders.get(identifier);
   }
 }
